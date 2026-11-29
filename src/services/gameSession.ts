@@ -1,7 +1,7 @@
 import type { Question } from '../models/question';
 
 export const XP_FIRST_TRY = 10;
-/** Kui kasutati "?" selgitust või vastati alles teisel katsel. */
+/** Kui kasutati selgitust või õige vastus tuli alles korduskatsel. */
 export const XP_REDUCED = 5;
 export const XP_LEVEL_BONUS = 20;
 
@@ -13,21 +13,23 @@ export interface SessionSummary {
   accuracy: number;
   stars: number;
   xpEarned: number;
-  /** Küsimused, millele vastati esimesel katsel valesti. */
+  /** Küsimused, millele vastati vähemalt korra valesti (lähevad kordamisse). */
   missedIds: string[];
   helpUsed: number;
 }
 
 /**
  * Üks mängusessioon (üks tase või kordamine).
- * Valesti vastatud küsimus läheb järjekorra lõppu, nii et tase saab läbi alles siis,
- * kui kõik on õigesti tehtud. Nii õpitakse vigadest kohe.
+ *
+ * Järgmise ülesande juurde saab alles siis, kui praegune on õigesti lahendatud:
+ * vale vastuse korral jääb sama ülesanne ette ja õppija proovib uuesti.
  */
 export class GameSession {
   private queue: Question[];
-  private attempted = new Set<string>();
-  private firstTryCorrect = new Set<string>();
+  private failed = new Set<string>();
   private withHelp = new Set<string>();
+  private solved = new Set<string>();
+  private wrongOnCurrent = 0;
   private xp = 0;
   private readonly total: number;
 
@@ -45,50 +47,55 @@ export class GameSession {
   }
 
   get solvedCount(): number {
-    return this.total - new Set(this.queue.map((q) => q.id)).size;
+    return this.total - this.queue.length;
   }
 
   get totalCount(): number {
     return this.total;
   }
 
-  get isRetry(): boolean {
-    const q = this.current;
-    return q !== undefined && this.attempted.has(q.id);
+  /** Mitu korda on praegusele ülesandele valesti vastatud. */
+  get wrongAttempts(): number {
+    return this.wrongOnCurrent;
   }
 
-  /** Registreerib vastuse. Tagastab teenitud XP. */
-  answer(correct: boolean, usedHelp = false): number {
-    const question = this.queue.shift();
+  /**
+   * Registreerib vastuse praegusele ülesandele.
+   * Vale vastus: jääme sama ülesande juurde. Õige vastus: liigume edasi.
+   * `imperfect` = lahendati, aga mitte vigadeta (nt paaride leidmisel oli vale paar).
+   * Tagastab teenitud XP.
+   */
+  answer(correct: boolean, usedHelp = false, imperfect = false): number {
+    const question = this.queue[0];
     if (!question) return 0;
-
-    const firstAttempt = !this.attempted.has(question.id);
-    this.attempted.add(question.id);
     if (usedHelp) this.withHelp.add(question.id);
 
     if (!correct) {
-      this.queue.push(question);
+      this.failed.add(question.id);
+      this.wrongOnCurrent++;
       return 0;
     }
 
-    if (firstAttempt) this.firstTryCorrect.add(question.id);
-    const gained = firstAttempt && !usedHelp ? XP_FIRST_TRY : XP_REDUCED;
+    if (imperfect) this.failed.add(question.id);
+    this.queue.shift();
+    this.solved.add(question.id);
+    this.wrongOnCurrent = 0;
+    const gained = !this.failed.has(question.id) && !usedHelp ? XP_FIRST_TRY : XP_REDUCED;
     this.xp += gained;
     return gained;
   }
 
   summary(): SessionSummary {
-    const firstTry = this.firstTryCorrect.size;
-    const accuracy = this.total === 0 ? 1 : firstTry / this.total;
+    const accuracy = this.total === 0 ? 1 : (this.total - this.failed.size) / this.total;
     const stars = accuracy >= 0.9 ? 3 : accuracy >= 0.7 ? 2 : 1;
-    const perfect = [...this.firstTryCorrect].filter((id) => !this.withHelp.has(id)).length;
+    const perfect = [...this.solved].filter((id) => !this.failed.has(id) && !this.withHelp.has(id)).length;
     return {
       total: this.total,
       perfect,
       accuracy,
       stars,
       xpEarned: this.xp,
-      missedIds: [...this.attempted].filter((id) => !this.firstTryCorrect.has(id)),
+      missedIds: [...this.failed],
       helpUsed: this.withHelp.size,
     };
   }

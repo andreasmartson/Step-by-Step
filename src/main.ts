@@ -1,3 +1,5 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/lexend';
 import './styles.css';
 import { ProgressService, type StorageLike } from './services/progressService';
 import { App } from './ui/app';

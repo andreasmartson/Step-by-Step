@@ -2,7 +2,7 @@
 
 ## Mida see projekt endast kujutab
 
-Sõnasild on **staatiline veebirakendus**: HTML, CSS ja JavaScript, mida serveerib GitHub Pages. Sellel puudub server, andmebaas, kasutajakontod ja API võtmed. Ainus salvestatav info (õppimise edenemine) jääb kasutaja enda brauserisse (`localStorage`).
+Step by Step on **staatiline veebirakendus**: HTML, CSS ja JavaScript, mida serveerib GitHub Pages. Sellel puudub server, andmebaas, kasutajakontod ja API võtmed. Ainus salvestatav info (õppimise edenemine) jääb kasutaja enda brauserisse (`localStorage`).
 
 Seetõttu on ründepind väike. Turvaprobleemid on siiski võimalikud, näiteks:
 

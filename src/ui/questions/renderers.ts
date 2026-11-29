@@ -21,9 +21,9 @@ const optionButtons = (options: string[], answer: string, onPick: (correct: bool
   buttons.forEach((button, i) =>
     button.addEventListener('click', () => {
       for (const b of buttons) b.disabled = true;
-      buttons.forEach((b, j) => options[j] === answer && b.classList.add('is-correct'));
       const correct = options[i] === answer;
-      if (!correct) button.classList.add('is-wrong');
+      // Vale valiku korral ei näita me õiget varianti – õppija proovib uuesti ise.
+      button.classList.add(correct ? 'is-correct' : 'is-wrong');
       onPick(correct);
     }),
   );
@@ -37,11 +37,8 @@ const fillGap = (text: string, answer: string) => text.replace('___', answer);
 export const renderChoice = (q: ChoiceQuestion, ctx: QuestionContext): HTMLElement => {
   const hasGap = q.text.includes('___');
   const showSpeaker = !q.textEt && !hasGap;
-  const reveal = () => {
-    if (hasGap) return spokenLine(fillGap(q.text, q.answer));
-    if (q.speakOptions) return spokenLine(q.answer);
-    return undefined;
-  };
+  const solution = () =>
+    hasGap ? spokenLine(fillGap(q.text, q.answer)) : q.speakOptions ? spokenLine(q.answer) : el('p', { class: 'solution-text' }, q.answer);
 
   return el(
     'div',
@@ -52,7 +49,7 @@ export const renderChoice = (q: ChoiceQuestion, ctx: QuestionContext): HTMLEleme
       showSpeaker ? speakButton(q.text) : null,
       el('span', {}, hasGap ? gapText(q.text) : q.text),
     ),
-    optionButtons(shuffle(q.options), q.answer, (correct) => ctx.onAnswer({ correct, reveal: reveal() })),
+    optionButtons(shuffle(q.options), q.answer, (correct) => ctx.onAnswer({ correct, solution: solution() })),
   );
 };
 
@@ -71,7 +68,7 @@ export const renderType = (q: TypeQuestion, ctx: QuestionContext): HTMLElement =
     (correct) => {
       const full = fillGap(q.text, q.answers[0]);
       if (correct) speak(full);
-      ctx.onAnswer({ correct, reveal: spokenLine(full, q.translation) });
+      ctx.onAnswer({ correct, solution: spokenLine(full, q.translation) });
     },
     { inline: true },
   );
@@ -140,7 +137,7 @@ export const renderBuild = (q: BuildQuestion, ctx: QuestionContext): HTMLElement
     );
     answerArea.classList.add(correct ? 'is-correct' : 'is-wrong');
     if (correct) speak(q.answer);
-    ctx.onAnswer({ correct, reveal: spokenLine(q.answer, q.translation) });
+    ctx.onAnswer({ correct, solution: spokenLine(q.answer, q.translation) });
   });
 
   draw();
@@ -157,7 +154,8 @@ export const renderBuild = (q: BuildQuestion, ctx: QuestionContext): HTMLElement
 // ---------- Kuula ----------
 
 export const renderListen = (q: ListenQuestion, ctx: QuestionContext): HTMLElement => {
-  const reveal = () => spokenLine(q.audio, q.translation);
+  const solution = () =>
+    q.mode === 'choice' ? el('div', {}, spokenLine(q.audio), el('p', { class: 'solution-text' }, `→ ${q.answer}`)) : spokenLine(q.audio, q.translation);
 
   const player = el(
     'div',
@@ -188,11 +186,11 @@ export const renderListen = (q: ListenQuestion, ctx: QuestionContext): HTMLEleme
       {},
       player,
       fallback,
-      optionButtons(shuffle(q.options ?? []), q.answer ?? '', (correct) => ctx.onAnswer({ correct, reveal: reveal() })),
+      optionButtons(shuffle(q.options ?? []), q.answer ?? '', (correct) => ctx.onAnswer({ correct, solution: solution() })),
     );
   }
 
-  const { input, controls } = answerInput([q.audio], (correct) => ctx.onAnswer({ correct, reveal: reveal() }), {
+  const { input, controls } = answerInput([q.audio], (correct) => ctx.onAnswer({ correct, solution: solution() }), {
     placeholder: 'Kirjuta inglise keeles, mida kuulsid…',
   });
   window.setTimeout(() => input.focus(), 50);
@@ -236,7 +234,7 @@ export const renderMatch = (q: MatchQuestion, ctx: QuestionContext): HTMLElement
           { class: 'pair-list' },
           q.pairs.map(([en, et]) => spokenLine(en, et)),
         );
-        ctx.onAnswer({ correct: mistakes === 0, reveal: mistakes === 0 ? undefined : list });
+        ctx.onAnswer({ correct: true, imperfect: mistakes > 0, solution: list });
       }
     } else {
       mistakes++;
@@ -251,7 +249,7 @@ export const renderMatch = (q: MatchQuestion, ctx: QuestionContext): HTMLElement
     'div',
     {},
     el('div', { class: 'match-grid' }, el('div', { class: 'match-col' }, makeColumn('left')), el('div', { class: 'match-col' }, makeColumn('right'))),
-    el('p', { class: 'hint-line' }, 'Vigadeta lahendus = täispunktid. Vale paar ei lõpeta ülesannet.'),
+    el('p', { class: 'hint-line' }, 'Vigadeta lahendus = täispunktid. Vale paari korral proovi lihtsalt uuesti.'),
   );
 };
 
@@ -263,10 +261,12 @@ export const renderSpot = (q: SpotQuestion, ctx: QuestionContext): HTMLElement =
   buttons.forEach((button, i) =>
     button.addEventListener('click', () => {
       for (const b of buttons) b.disabled = true;
-      buttons[q.wrongIndex].classList.add('is-wrong-word');
       const correct = i === q.wrongIndex;
-      if (!correct) button.classList.add('is-wrong');
-      ctx.onAnswer({ correct, reveal: el('div', {}, el('p', { class: 'label' }, 'Õige lause:'), spokenLine(q.corrected)) });
+      button.classList.add(correct ? 'is-wrong-word' : 'is-wrong');
+      ctx.onAnswer({
+        correct,
+        solution: el('div', {}, el('p', { class: 'label' }, `Vale sõna: „${words[q.wrongIndex]}“. Õige lause:`), spokenLine(q.corrected)),
+      });
     }),
   );
   return el('div', {}, el('div', { class: 'sentence' }, buttons), el('p', { class: 'hint-line' }, '👆 Puuduta sõna, mis on vale.'));

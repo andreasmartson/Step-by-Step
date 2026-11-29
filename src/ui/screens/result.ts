@@ -15,7 +15,7 @@ export const renderResult = (
   nextLevel: Level | undefined,
   nav: Navigator,
 ): HTMLElement => {
-  const home = el('button', { class: 'btn btn--large', type: 'button' }, 'Tasemete kaart');
+  const home = el('button', { class: `btn btn--large${nextLevel ? ' btn--ghost' : ' btn--primary'}`, type: 'button' }, 'Tasemete kaart');
   home.addEventListener('click', () => nav.showHome());
   const next = nextLevel ? el('button', { class: 'btn btn--primary btn--large', type: 'button' }, `${nextLevel.emoji} Tase ${nextLevel.id}: ${nextLevel.title} →`) : null;
   next?.addEventListener('click', () => nextLevel && nav.showLesson(nextLevel));
@@ -41,7 +41,7 @@ export const renderResult = (
         el('div', { class: 'stat' }, el('span', { class: 'stat__value' }, String(summary.missedIds.length)), el('span', { class: 'stat__label' }, 'kordamisse')),
       ),
       isFinal ? el('p', {}, 'Sa oled läbinud kogu algtaseme kursuse. Korda vigu kordamisrežiimis ja hakka rääkima – julgelt! 🇬🇧') : null,
-      el('div', { class: 'actions actions--center' }, home, next),
+      el('div', { class: 'actions actions--center' }, next, home),
     ),
   );
 };

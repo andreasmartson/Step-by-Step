@@ -61,9 +61,10 @@ export const renderHome = (levels: Level[], progress: ProgressService, nav: Navi
     el(
       'header',
       { class: 'hero' },
-      el('div', { class: 'hero__logo', 'aria-hidden': 'true' }, '🌉'),
-      el('h1', {}, 'Sõnasild'),
-      el('p', { class: 'hero__lead' }, 'Inglise keel algajale samm-sammult. Iga ülesande juures on ', el('span', { class: 'help-chip' }, '?'), ' nupp, mis selgitab lahendust eesti keeles. Kõiki ingliskeelseid sõnu ja lauseid saad kuulata 🔊.'),
+      el('div', { class: 'hero__logo', 'aria-hidden': 'true' }, '👣'),
+      el('h1', {}, 'Step by Step'),
+      el('p', { class: 'hero__tagline' }, 'Inglise keel algajale – samm-sammult'),
+      el('p', { class: 'hero__lead' }, '12 taset igapäevaelu inglise keelt. Iga ülesande juures on ', el('span', { class: 'help-chip' }, '?'), ' nupp, mis selgitab lahendust eesti keeles. Kõiki ingliskeelseid sõnu ja lauseid saad kuulata 🔊.'),
       el(
         'div',
         { class: 'stats' },

@@ -27,35 +27,27 @@ class MemoryStorage implements StorageLike {
 }
 
 describe('GameSession', () => {
-  test('vale vastus läheb järjekorra lõppu', () => {
+  test('vale vastuse korral jääb sama ülesanne ette, edasi saab alles õigega', () => {
     const session = new GameSession([q('a'), q('b')]);
-    session.answer(false); // a → lõppu
-    expect(session.current?.id).toBe('b');
-    session.answer(true);
+    expect(session.answer(false)).toBe(0);
     expect(session.current?.id).toBe('a');
-    expect(session.isRetry).toBe(true);
-    session.answer(true);
+    expect(session.wrongAttempts).toBe(1);
+    expect(session.answer(false)).toBe(0);
+    expect(session.wrongAttempts).toBe(2);
+    expect(session.answer(true)).toBe(XP_REDUCED);
+    expect(session.current?.id).toBe('b');
+    expect(session.wrongAttempts).toBe(0);
+    expect(session.answer(true)).toBe(XP_FIRST_TRY);
     expect(session.isFinished).toBe(true);
 
     const summary = session.summary();
     expect(summary.perfect).toBe(1);
     expect(summary.missedIds).toEqual(['a']);
+    expect(summary.accuracy).toBe(0.5);
     expect(summary.xpEarned).toBe(XP_FIRST_TRY + XP_REDUCED);
   });
 
-  test('tähed sõltuvad esimese katse täpsusest', () => {
-    const all = new GameSession(Array.from({ length: 10 }, (_, i) => q(`q${i}`)));
-    while (!all.isFinished) all.answer(true);
-    expect(all.summary().stars).toBe(3);
-
-    const half = new GameSession(Array.from({ length: 4 }, (_, i) => q(`q${i}`)));
-    half.answer(false);
-    half.answer(false);
-    while (!half.isFinished) half.answer(true);
-    expect(half.summary().stars).toBe(1);
-  });
-
-  test('selgituse kasutamine annab vähem XP-d, aga loeb õigeks', () => {
+  test('selgituse kasutamine annab vähem XP-d, aga loeb esimese katse õigeks', () => {
     const session = new GameSession([q('a'), q('b')]);
     expect(session.answer(true, true)).toBe(XP_REDUCED);
     expect(session.answer(true)).toBe(XP_FIRST_TRY);
@@ -66,7 +58,28 @@ describe('GameSession', () => {
     expect(summary.missedIds).toEqual([]);
   });
 
-  test('solvedCount loeb unikaalseid lahendatud küsimusi', () => {
+  test('vigadega lahendus (imperfect) liigub edasi, aga läheb kordamisse', () => {
+    const session = new GameSession([q('a')]);
+    expect(session.answer(true, false, true)).toBe(XP_REDUCED);
+    expect(session.isFinished).toBe(true);
+    expect(session.summary().missedIds).toEqual(['a']);
+  });
+
+  test('tähed sõltuvad esimese katse täpsusest', () => {
+    const all = new GameSession(Array.from({ length: 10 }, (_, i) => q(`q${i}`)));
+    while (!all.isFinished) all.answer(true);
+    expect(all.summary().stars).toBe(3);
+
+    const half = new GameSession(Array.from({ length: 4 }, (_, i) => q(`q${i}`)));
+    half.answer(false);
+    half.answer(true);
+    half.answer(false);
+    half.answer(true);
+    while (!half.isFinished) half.answer(true);
+    expect(half.summary().stars).toBe(1);
+  });
+
+  test('solvedCount kasvab ainult õige vastusega', () => {
     const session = new GameSession([q('a'), q('b'), q('c')]);
     session.answer(false);
     expect(session.solvedCount).toBe(0);

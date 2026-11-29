@@ -1,4 +1,4 @@
-# Sõnasild 🌉
+# Step by Step 👣
 
 Inglise keele õppemäng täiskasvanud algajale (tase A1–A2). Selgitused on eesti keeles ja kõiki ingliskeelseid sõnu ning lauseid saab kuulata.
 
@@ -27,9 +27,21 @@ Täpsem kirjeldus on allpool jaotises [Turvalisus](#turvalisus). Turvaprobleemis
 - **Ise meenutamine, mitte äratundmine.** Paljudes ülesannetes tuleb vastus ise kirjutada või lause sõnadest kokku panna.
 - **„?“ nupp igal ülesandel** selgitab eesti keeles, kuidas lahendada. Abi kasutamine annab vähem XP-d, nii et tasub enne ise proovida.
 - **Kohene tagasiside.** Pärast igat vastust näed õiget lauset koos häälduse, tõlke ja selgitusega.
-- **Vigadest õppimine.** Valesti vastatud ülesanne tuleb sama taseme lõpus uuesti ja jääb ka kordamisrežiimi.
+- **Edasi alles õige vastusega.** Vale vastuse korral jääb sama ülesanne ette ja õppija proovib uuesti. Õiget vastust kohe ei näidata, sest esimene viga võib olla lihtsalt trükiviga:
+  - 1. vale vastus: „Proovi uuesti“;
+  - 2. vale vastus: lisandub **💡 Näita vihjet** (eestikeelne selgitus);
+  - 3. vale vastus: lisandub **👀 Näita vastust**, aga vastuse peab ikkagi ise sisestama.
+- **Vigadest õppimine.** Iga ülesanne, mis esimesel katsel valesti läks, jääb ka kordamisrežiimi.
 - **Kirjavigade puhul armulik:** kui vastuses on 1–2 tähe viga, saad ühe korra uuesti proovida. Suured ja väikesed tähed, lõpupunkt ega „I'm“ vs „I am“ vastust valeks ei tee.
 - **Motivatsioon:** XP, tähed ja päevade seeria.
+
+### Kujundus
+
+- **Mobiil esikohal:** suured puutealad (vähemalt 48 px), täislaiuses nupud pöidla jaoks, kleepuv edenemisriba ja alt üles avanev tagasisidepaneel. Arvestab iPhone'i ekraani servade ja kodunupu alaga.
+- **Hele ja tume teema:** valitakse automaatselt telefoni seade järgi.
+- **Õppimist toetavad värvid:** rahulik indigo keskendumiseks, pehme roheline õige vastuse ja mahe korallpunane vale vastuse jaoks, kollane abi ning türkiis kuulamise jaoks. Iga värvi toetab alati ka ikoon (✓ ✗ ? 🔊), nii et mäng on kasutatav ka värvipimedale.
+- **Fondid:** [Lexend](https://www.lexend.com/) logos „Step by Step“, kogu muu tekst [Inter](https://rsms.me/inter/) (rahulik ja hästi loetav groteskkiri). Fondifailid on projektiga kaasas, väliseid päringuid ei tehta.
+- **8-punkti süsteem:** kõik vahed, mõõdud, nurgad ja reakõrgused on 8 kordsed (4 px on pool sammu). Väärtused on defineeritud muutujatena `src/styles.css` alguses (`--s1` = 8 px, `--s2` = 16 px jne).
 
 ### Ülesandetüübid
 
@@ -66,7 +78,7 @@ Täpsem kirjeldus on allpool jaotises [Turvalisus](#turvalisus). Turvaprobleemis
 ### Andmed ja privaatsus
 
 - **Isikuandmeid ei koguta.** Mäng ei küsi nime, e-posti ega muud sinu kohta.
-- **Edenemine** (XP, tähed, päevade seeria, korratavate ülesannete ID-d) salvestatakse brauseri `localStorage`'isse võtme `sonasild/progress/v1` alla. Need andmed jäävad sinu seadmesse ja neid ei näe keegi teine, ka mitte mängu autor.
+- **Edenemine** (XP, tähed, päevade seeria, korratavate ülesannete ID-d) salvestatakse brauseri `localStorage`'isse võtme `sonasild/progress/v1` alla (mängu varasem nimi, säilitatud, et senine edenemine alles jääks). Need andmed jäävad sinu seadmesse ja neid ei näe keegi teine, ka mitte mängu autor.
 - **Serverit ega andmebaasi pole.** GitHub Pages serveerib ainult staatilisi faile (HTML, CSS, JavaScript).
 - **Küpsiseid, reklaame ega jälgimistööriistu** (nt Google Analytics) ei kasutata.
 - GitHub Pages ise võib turvalisuse ja töökindluse tagamiseks logida külastaja IP-aadressi. See on GitHubi teenuse osa, mängu kood seda ei tee. Vaata [GitHubi privaatsuspõhimõtteid](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
@@ -144,4 +156,4 @@ Fail `.github/workflows/deploy.yml` käivitub iga `main` harusse tehtud push'i j
 
 ### Tehnoloogiad
 
-TypeScript · Vite · Vitest · Web Speech API
+TypeScript · Vite · Vitest · Web Speech API · Lexend ja Inter fondid (Fontsource)

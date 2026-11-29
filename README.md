@@ -4,16 +4,31 @@ Inglise keele õppemäng täiskasvanud algajale (tase A1–A2). Selgitused on ee
 
 **Mängi:** _(lisa siia GitHub Pagesi link pärast esimest avaldamist)_
 
+---
+
+## 🔒 Privaatsus ja turvalisus lühidalt
+
+| Küsimus | Vastus |
+| --- | --- |
+| Kas pean konto looma või sisse logima? | **Ei.** |
+| Kas mäng kogub minu andmeid? | **Ei.** Isikuandmeid ei küsita ega salvestata. |
+| Kuhu salvestub minu edenemine? | Ainult **sinu enda brauserisse** (`localStorage`). See ei lahku sinu seadmest. |
+| Kas kasutatakse küpsiseid, reklaame või jälgimist (analytics)? | **Ei.** |
+| Kas mäng saadab midagi internetti? | **Ei.** Lehe turvapäis (CSP) keelab andmete saatmise täielikult. |
+| Kuidas oma andmed kustutada? | Vajuta avalehel **„Alusta algusest“** või kustuta brauseri seadetes selle lehe andmed. |
+
+Täpsem kirjeldus on allpool jaotises [Turvalisus](#turvalisus). Turvaprobleemist teatamise kord on failis [SECURITY.md](SECURITY.md).
+
+---
+
 ## Kuidas mäng õpetab?
 
-Mängu ülesehitus põhineb aktiivse õppimise põhimõtetel:
-
 - **Kõigepealt õppekaart, siis harjutamine.** Iga tase algab lühikese reeglite, näidete ja sõnavara kaardiga. Kõike saab kuulata 🔊.
-- **Ise meenutamine, mitte äratundmine.** Paljudes ülesannetes tuleb vastus ise kirjutada või lause sõnadest kokku panna. Valikvastuste seast ära tundmine üksi õpetab vähem.
-- **„?“ nupp igal ülesandel** selgitab eesti keeles, kuidas ülesannet lahendada. Abi kasutamine pole keelatud, aga annab vähem XP-d. See julgustab enne ise proovima.
+- **Ise meenutamine, mitte äratundmine.** Paljudes ülesannetes tuleb vastus ise kirjutada või lause sõnadest kokku panna.
+- **„?“ nupp igal ülesandel** selgitab eesti keeles, kuidas lahendada. Abi kasutamine annab vähem XP-d, nii et tasub enne ise proovida.
 - **Kohene tagasiside.** Pärast igat vastust näed õiget lauset koos häälduse, tõlke ja selgitusega.
 - **Vigadest õppimine.** Valesti vastatud ülesanne tuleb sama taseme lõpus uuesti ja jääb ka kordamisrežiimi.
-- **Kirjavigade puhul armulik:** kui vastus on peaaegu õige (1–2 tähe viga), saad ühe korra uuesti proovida. Suured ja väikesed tähed, lõpupunkt ega „I'm“ vs „I am“ vastust valeks ei tee.
+- **Kirjavigade puhul armulik:** kui vastuses on 1–2 tähe viga, saad ühe korra uuesti proovida. Suured ja väikesed tähed, lõpupunkt ega „I'm“ vs „I am“ vastust valeks ei tee.
 - **Motivatsioon:** XP, tähed ja päevade seeria.
 
 ### Ülesandetüübid
@@ -44,7 +59,47 @@ Mängu ülesehitus põhineb aktiivse õppimise põhimõtetel:
 | 11 | 🕰️ Eile ja möödunud nädalal | Past Simple |
 | 12 | 🛒 Poes ja restoranis | some / any, much / many, I'd like · kordamine |
 
-## Käivitamine
+---
+
+## Turvalisus
+
+### Andmed ja privaatsus
+
+- **Isikuandmeid ei koguta.** Mäng ei küsi nime, e-posti ega muud sinu kohta.
+- **Edenemine** (XP, tähed, päevade seeria, korratavate ülesannete ID-d) salvestatakse brauseri `localStorage`'isse võtme `sonasild/progress/v1` alla. Need andmed jäävad sinu seadmesse ja neid ei näe keegi teine, ka mitte mängu autor.
+- **Serverit ega andmebaasi pole.** GitHub Pages serveerib ainult staatilisi faile (HTML, CSS, JavaScript).
+- **Küpsiseid, reklaame ega jälgimistööriistu** (nt Google Analytics) ei kasutata.
+- GitHub Pages ise võib turvalisuse ja töökindluse tagamiseks logida külastaja IP-aadressi. See on GitHubi teenuse osa, mängu kood seda ei tee. Vaata [GitHubi privaatsuspõhimõtteid](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+### Hääldus (kõnesüntees)
+
+Ingliskeelsete lausete ettelugemiseks kasutatakse brauseri sisseehitatud **Web Speech API**-t. Hääled tulevad sinu seadme operatsioonisüsteemist või brauserist.
+
+> ℹ️ Mõned brauserid, näiteks Chrome oma „Google“ häältega, võivad teksti hääleks muutmiseks kasutada oma pilveteenust. Sel juhul saadetakse sinna **ainult mängu enda ingliskeelsed näitelaused** (nt „Nice to meet you.“), mitte sinu kirjutatud vastuseid ega muid andmeid.
+
+### Tehnilised kaitsemeetmed
+
+| Meede | Mida see teeb |
+| --- | --- |
+| **Content Security Policy (CSP)** | Lehel tohib käivituda ainult mängu enda kood. Võõraid skripte laadida ega andmeid saata (`connect-src 'none'`) ei saa. Lisatakse avaldatud versioonile failis `vite.config.ts`. |
+| **`referrer: no-referrer`** | Lingilt lahkudes ei saadeta teisele saidile infot, kust tuldi. |
+| **Ainult HTTPS** | GitHub Pages serveerib lehte krüpteeritud ühenduse kaudu. |
+| **Turvaline DOM-i kasutus** | Kasutaja sisestatud tekst kuvatakse alati tavalise tekstina (`textContent`), mitte HTML-ina. See takistab koodi süstimist (XSS). |
+| **Väliseid teeke rakenduses pole** | Tootmisversioonis pole ühtegi kolmanda osapoole paketti. Arendustööriistad (Vite, Vitest, TypeScript) on ainult `devDependencies` all. |
+| **Minimaalsed õigused CI-s** | GitHub Actions saab ainult need õigused, mida avaldamiseks vaja on (`contents: read`, `pages: write`, `id-token: write`). |
+| **Dependabot** | Kontrollib kord nädalas, kas paketid või Actions vajavad turvauuendust (`.github/dependabot.yml`). |
+| **Testid enne avaldamist** | Kui mõni test ebaõnnestub, uut versiooni ei avaldata. |
+| **Saladused ei satu reposse** | `.gitignore` välistab `.env` ja võtmefailid. Rakendus ei vaja ühtegi API võtit ega parooli. |
+
+### Turvaprobleemist teatamine
+
+Vaata [SECURITY.md](SECURITY.md).
+
+---
+
+## Arendajale
+
+### Käivitamine
 
 ```bash
 npm install
@@ -53,7 +108,7 @@ npm test         # testid
 npm run build    # tüübikontroll + tootmisversioon kausta dist/
 ```
 
-## Projekti struktuur
+### Projekti struktuur
 
 ```text
 src/
@@ -79,18 +134,14 @@ tests/
 1. Kopeeri `src/data/levels/level12.ts` ja nimeta see `level13.ts`.
 2. Muuda `id`, `title`, õppekaarti ja ülesandeid. Igal ülesandel peab olema `help` (selgitus eesti keeles).
 3. Lisa tase faili `src/data/levels/index.ts`.
-4. Käivita `npm test`. Testid annavad teada, kui mõni ülesanne on vigane (nt õiget vastust pole valikute hulgas või sõnaklotsist jääb puudu).
+4. Käivita `npm test`. Testid annavad teada, kui mõni ülesanne on vigane.
 
-## Heli
-
-Hääldus tuleb brauseri sisseehitatud kõnesünteesist. See töötab ilma interneti ja lisateenusteta. Hääle kvaliteet sõltub seadmest: kõige paremini kõlab see Chrome'is, Edge'is ja Safaris.
-
-## Avaldamine GitHub Pagesis
+### Avaldamine GitHub Pagesis
 
 Fail `.github/workflows/deploy.yml` käivitub iga `main` harusse tehtud push'i järel ning testib, ehitab ja avaldab mängu.
 
 Ühekordne seadistus: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-## Tehnoloogiad
+### Tehnoloogiad
 
 TypeScript · Vite · Vitest · Web Speech API

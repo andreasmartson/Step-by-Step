@@ -2,3 +2,9 @@ node_modules/
 dist/
 *.log
 .DS_Store
+
+# Saladused ja kohalikud seaded – ära kunagi pane neid repositooriumisse
+.env
+.env.*
+*.pem
+*.key

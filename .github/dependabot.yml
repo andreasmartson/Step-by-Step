@@ -1,0 +1,12 @@
+# Dependabot kontrollib kord nädalas, kas kasutatud paketid või GitHub Actions
+# vajavad turvauuendust, ja teeb vajadusel automaatselt pull requesti.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,84 @@
+import type { Level } from '../../models/level';
+import type { ProgressService } from '../../services/progressService';
+import { el } from '../dom';
+import type { Navigator } from '../navigator';
+
+const stars = (count: number): HTMLElement =>
+  el(
+    'span',
+    { class: 'stars', 'aria-label': `${count} tähte 3-st` },
+    [1, 2, 3].map((n) => el('span', { class: n <= count ? 'star star--on' : 'star' }, '★')),
+  );
+
+export const renderHome = (levels: Level[], progress: ProgressService, nav: Navigator): HTMLElement => {
+  const reviewCount = progress.getReviewIds().length;
+  const completed = levels.filter((l) => progress.isCompleted(l.id)).length;
+  const next = levels.find((l) => !progress.isCompleted(l.id));
+
+  const cards = levels.map((level, i) => {
+    const done = progress.isCompleted(level.id);
+    const unlocked = progress.isUnlocked(level.id);
+    const isNext = level === next;
+    const card = el(
+      'button',
+      {
+        class: `level${done ? ' level--done' : ''}${isNext ? ' level--next' : ''}${unlocked ? '' : ' level--locked'}`,
+        type: 'button',
+        style: `--i:${i}`,
+      },
+      el('span', { class: 'level__emoji', 'aria-hidden': 'true' }, unlocked ? level.emoji : '🔒'),
+      el('span', { class: 'level__num' }, `Tase ${level.id}`),
+      el('span', { class: 'level__title' }, level.title),
+      el('span', { class: 'level__sub' }, level.subtitle),
+      el('span', { class: 'level__foot' }, done ? stars(progress.getStars(level.id)) : isNext ? el('span', { class: 'go' }, 'Alusta →') : el('span', {}, `${level.questions.length} ülesannet`)),
+    );
+    card.addEventListener('click', () => {
+      if (!unlocked && !confirm('Soovitame tasemed läbida järjest, sest iga tase kasutab eelmiste teadmisi. Kas avada see tase siiski?')) return;
+      nav.showLesson(level);
+    });
+    return card;
+  });
+
+  const review = el(
+    'button',
+    { class: 'stat stat--button', type: 'button', disabled: reviewCount === 0, title: 'Korda ülesandeid, mis läksid valesti' },
+    el('span', { class: 'stat__value' }, `🔁 ${reviewCount}`),
+    el('span', { class: 'stat__label' }, 'kordamiseks'),
+  );
+  review.addEventListener('click', () => nav.startReview());
+
+  const reset = el('button', { class: 'link-button', type: 'button' }, 'Alusta algusest');
+  reset.addEventListener('click', () => {
+    if (confirm('Kas kustutada kogu edenemine (XP, tähed, kordamisnimekiri)?')) {
+      progress.reset();
+      nav.showHome();
+    }
+  });
+
+  return el(
+    'main',
+    { class: 'screen home' },
+    el(
+      'header',
+      { class: 'hero' },
+      el('div', { class: 'hero__logo', 'aria-hidden': 'true' }, '🌉'),
+      el('h1', {}, 'Sõnasild'),
+      el('p', { class: 'hero__lead' }, 'Inglise keel algajale samm-sammult. Iga ülesande juures on ', el('span', { class: 'help-chip' }, '?'), ' nupp, mis selgitab lahendust eesti keeles. Kõiki ingliskeelseid sõnu ja lauseid saad kuulata 🔊.'),
+      el(
+        'div',
+        { class: 'stats' },
+        el('div', { class: 'stat' }, el('span', { class: 'stat__value' }, `⚡ ${progress.getXp()}`), el('span', { class: 'stat__label' }, 'XP')),
+        el('div', { class: 'stat' }, el('span', { class: 'stat__value' }, `🔥 ${progress.getStreak()}`), el('span', { class: 'stat__label' }, 'päeva järjest')),
+        el('div', { class: 'stat' }, el('span', { class: 'stat__value' }, `🏁 ${completed}/${levels.length}`), el('span', { class: 'stat__label' }, 'taset')),
+        review,
+      ),
+    ),
+    el('section', { class: 'levels', 'aria-label': 'Tasemed' }, cards),
+    el(
+      'footer',
+      { class: 'footer' },
+      el('p', {}, 'Tasemed vastavad Euroopa keeleoskustasemetele A1–A2. Heli tuleb sinu brauseri kõnesünteesist.'),
+      reset,
+    ),
+  );
+};

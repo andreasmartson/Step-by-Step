@@ -3,6 +3,9 @@ import type { Question } from '../models/question';
 export const XP_FIRST_TRY = 10;
 /** Kui kasutati selgitust või õige vastus tuli alles korduskatsel. */
 export const XP_REDUCED = 5;
+/** Boonus iga läbitud osa eest. */
+export const XP_PART_BONUS = 5;
+/** Lisaboonus, kui taseme kõik kolm osa on esimest korda läbitud. */
 export const XP_LEVEL_BONUS = 20;
 
 export interface SessionSummary {

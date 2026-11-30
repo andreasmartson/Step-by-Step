@@ -89,19 +89,51 @@ describe('GameSession', () => {
 });
 
 describe('ProgressService', () => {
-  test('tasemed avanevad järjest', () => {
+  test('osad avanevad järjest ja tase on läbitud alles kolme osaga', () => {
     const progress = new ProgressService(new MemoryStorage());
     expect(progress.isUnlocked(1)).toBe(true);
+    expect(progress.isPartUnlocked(1, 0)).toBe(true);
+    expect(progress.isPartUnlocked(1, 1)).toBe(false);
     expect(progress.isUnlocked(2)).toBe(false);
-    progress.completeLevel(1, 2, 0.8);
+
+    expect(progress.completePart(1, 0, 3, 1)).toBe(false);
+    expect(progress.isPartUnlocked(1, 1)).toBe(true);
+    expect(progress.completePart(1, 1, 2, 0.8)).toBe(false);
+    expect(progress.completedParts(1)).toBe(2);
+    expect(progress.isCompleted(1)).toBe(false);
+    expect(progress.getStars(1)).toBe(0);
+
+    expect(progress.completePart(1, 2, 2, 0.8)).toBe(true);
+    expect(progress.isCompleted(1)).toBe(true);
+    expect(progress.getStars(1)).toBe(2); // (3 + 2 + 2) / 3 ≈ 2
     expect(progress.isUnlocked(2)).toBe(true);
+    expect(progress.completePart(1, 2, 3, 1)).toBe(false); // juba läbitud
+  });
+
+  test('vanas vormingus läbitud tase jääb läbituks (kõik osad tehtud)', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      'sonasild/progress/v1',
+      JSON.stringify({ xp: 120, levels: { 1: { stars: 3, bestAccuracy: 1 }, 2: { stars: 1, bestAccuracy: 0.5 } }, review: [], streak: { count: 0, lastDay: null } }),
+    );
+    const progress = new ProgressService(storage);
+    expect(progress.isCompleted(1)).toBe(true);
+    expect(progress.getStars(1)).toBe(3);
+    expect(progress.completedParts(2)).toBe(3);
+    expect(progress.isUnlocked(3)).toBe(true);
+    expect(progress.isPartUnlocked(3, 0)).toBe(true);
+    expect(progress.isCompleted(3)).toBe(false);
+
+    // Kordamine halvema tulemusega ei vähenda vanu tähti.
+    progress.completePart(1, 0, 1, 0.3);
+    expect(progress.getPartStars(1, 0)).toBe(3);
   });
 
   test('parim tulemus jääb alles ja andmed püsivad', () => {
     const storage = new MemoryStorage();
     const progress = new ProgressService(storage);
-    progress.completeLevel(1, 3, 1);
-    progress.completeLevel(1, 1, 0.5);
+    for (const part of [0, 1, 2]) progress.completePart(1, part, 3, 1);
+    progress.completePart(1, 0, 1, 0.5);
     progress.addXp(50);
     progress.addToReview('l1-q2');
     progress.addToReview('l1-q2');

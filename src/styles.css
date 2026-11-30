@@ -1524,3 +1524,43 @@ kbd {
     display: none;
   }
 }
+
+/* =====================================================================
+   Taseme osad: Tutvu → Harjuta → Kasuta
+   ===================================================================== */
+.level-head {
+  text-align: center;
+  padding: var(--s2) 0 0;
+}
+.level-head__emoji {
+  font-size: var(--s5);
+  line-height: var(--s6);
+}
+.level-head h2 {
+  margin-top: var(--s1);
+  font-size: var(--t-2xl);
+  line-height: 32px;
+}
+.level-head .muted {
+  margin-top: var(--s-half);
+}
+.part-steps {
+  display: flex;
+  justify-content: center;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+.part-steps__dot {
+  width: var(--s4);
+  height: var(--s1);
+  border-radius: var(--r-full);
+  background: var(--line-strong);
+}
+.part-steps__dot.is-done {
+  background: var(--ok);
+}
+@media (min-width: 640px) {
+  .levels--parts {
+    grid-template-columns: 1fr;
+  }
+}

@@ -12,7 +12,13 @@ export interface LevelProgress {
 
 export interface ProgressData {
   xp: number;
+  /**
+   * Vana vorming (enne osasid): terve taseme tulemus. Jäetakse alles, et varem
+   * läbitud tasemed jääksid läbituks – sellise taseme kõik osad loetakse tehtuks.
+   */
   levels: Record<number, LevelProgress>;
+  /** Osade tulemused, võti kujul "tase.osa" (osa algab 0-st), nt "3.1". */
+  parts: Record<string, LevelProgress>;
   /** Küsimuste ID-d, millele vastati valesti ja mida tuleks korrata. */
   review: string[];
   streak: { count: number; lastDay: string | null };
@@ -23,9 +29,15 @@ const STORAGE_KEY = 'sonasild/progress/v1';
 const emptyProgress = (): ProgressData => ({
   xp: 0,
   levels: {},
+  parts: {},
   review: [],
   streak: { count: 0, lastDay: null },
 });
+
+/** Mitu osa on igal tasemel. */
+const PARTS = 3;
+
+const partKey = (levelId: number, partIndex: number) => `${levelId}.${partIndex}`;
 
 /** Kuupäev kujul YYYY-MM-DD kasutaja kohalikus ajas. */
 const dayKey = (date: Date): string => {
@@ -36,7 +48,7 @@ const dayKey = (date: Date): string => {
 };
 
 /**
- * Hoiab kasutaja edenemist: XP, tähed, kordamisnimekiri ja päevade seeria.
+ * Hoiab kasutaja edenemist: XP, osade ja tasemete tähed, kordamisnimekiri ja päevade seeria.
  *
  * Andmed on `private` – väljast saab neid muuta ainult meetodite kaudu (kapseldamine).
  * Salvestuskoht antakse konstruktoris (constructor injection), nii saab testides
@@ -74,12 +86,37 @@ export class ProgressService {
     return this.data.xp;
   }
 
+  /** Osa tähed (0 = tegemata). Vanas vormingus läbitud taseme osad saavad taseme tähed. */
+  getPartStars(levelId: number, partIndex: number): number {
+    return this.data.parts[partKey(levelId, partIndex)]?.stars ?? this.data.levels[levelId]?.stars ?? 0;
+  }
+
+  isPartCompleted(levelId: number, partIndex: number): boolean {
+    return this.getPartStars(levelId, partIndex) > 0;
+  }
+
+  /** Osa on avatud, kui tase on avatud ja eelmine osa on tehtud. */
+  isPartUnlocked(levelId: number, partIndex: number): boolean {
+    return this.isUnlocked(levelId) && (partIndex === 0 || this.isPartCompleted(levelId, partIndex - 1));
+  }
+
+  /** Mitu osa tasemest on tehtud. */
+  completedParts(levelId: number): number {
+    let count = 0;
+    for (let i = 0; i < PARTS; i++) if (this.isPartCompleted(levelId, i)) count++;
+    return count;
+  }
+
+  /** Taseme tähed: osade tähtede ümardatud keskmine, kui kõik osad on tehtud. */
   getStars(levelId: number): number {
-    return this.data.levels[levelId]?.stars ?? 0;
+    if (this.completedParts(levelId) < PARTS) return 0;
+    let sum = 0;
+    for (let i = 0; i < PARTS; i++) sum += this.getPartStars(levelId, i);
+    return Math.max(1, Math.round(sum / PARTS));
   }
 
   isCompleted(levelId: number): boolean {
-    return this.getStars(levelId) > 0;
+    return this.completedParts(levelId) === PARTS;
   }
 
   /** Tase on avatud, kui see on esimene või eelmine tase on läbitud. */
@@ -118,14 +155,20 @@ export class ProgressService {
     this.save();
   }
 
-  /** Salvestab taseme tulemuse (parim tulemus jääb alles). */
-  completeLevel(levelId: number, stars: number, accuracy: number): void {
-    const previous = this.data.levels[levelId];
-    this.data.levels[levelId] = {
-      stars: Math.max(previous?.stars ?? 0, stars),
-      bestAccuracy: Math.max(previous?.bestAccuracy ?? 0, accuracy),
+  /**
+   * Salvestab osa tulemuse (parim tulemus jääb alles).
+   * Tagastab `true`, kui selle osaga sai kogu tase esimest korda läbitud.
+   */
+  completePart(levelId: number, partIndex: number, stars: number, accuracy: number): boolean {
+    const wasCompleted = this.isCompleted(levelId);
+    const key = partKey(levelId, partIndex);
+    const previous = this.data.parts[key];
+    this.data.parts[key] = {
+      stars: Math.max(this.getPartStars(levelId, partIndex), stars),
+      bestAccuracy: Math.max(previous?.bestAccuracy ?? this.data.levels[levelId]?.bestAccuracy ?? 0, accuracy),
     };
     this.save();
+    return !wasCompleted && this.isCompleted(levelId);
   }
 
   /** Märgib, et täna mängiti. Uuendab seeriat. */

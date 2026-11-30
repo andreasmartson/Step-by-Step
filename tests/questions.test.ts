@@ -3,15 +3,16 @@
  */
 import { describe, expect, test } from 'vitest';
 import { allQuestions, levels } from '../src/data/levels';
+import { levelQuestions, partRoles, type LevelPart } from '../src/models/level';
 import { isAccepted, normalize, tokenize } from '../src/services/answerCheck';
 
 const sortedTokens = (sentence: string) => tokenize(sentence).map((t) => t.toLowerCase()).sort().join(' ');
 
-test('12 taset, igas vähemalt 10 ülesannet', () => {
-  expect(levels).toHaveLength(12);
+test('tasemed on järjest ja igas vähemalt 15 ülesannet', () => {
+  expect(levels.length).toBeGreaterThanOrEqual(12);
   levels.forEach((level, i) => {
     expect(level.id).toBe(i + 1);
-    expect(level.questions.length).toBeGreaterThanOrEqual(10);
+    expect(levelQuestions(level).length).toBeGreaterThanOrEqual(15);
   });
 });
 
@@ -22,19 +23,56 @@ test('ülesannete ID-d on unikaalsed', () => {
 
 test('igal tasemel on vähemalt 4 erinevat ülesandetüüpi', () => {
   for (const level of levels) {
-    expect(new Set(level.questions.map((q) => q.kind)).size, `tase ${level.id}`).toBeGreaterThanOrEqual(4);
+    expect(new Set(levelQuestions(level).map((q) => q.kind)).size, `tase ${level.id}`).toBeGreaterThanOrEqual(4);
   }
 });
 
+/**
+ * Ühtne ülesehitus: igal tasemel samad kolm osa ja raskus kasvab.
+ * 1. Tutvu – ainult äratundmine (vali, paarid, kuula ja vali).
+ * 2. Harjuta – ise tegemine (vähemalt 3 lünka või lauset), kuulamist ega vigade otsimist veel pole.
+ * 3. Kasuta – päris olukord: vähemalt üks „kuula ja kirjuta“ ja üks „leia viga“.
+ */
+const isRecognition = (q: LevelPart['questions'][number]) =>
+  q.kind === 'choice' || q.kind === 'match' || (q.kind === 'listen' && q.mode === 'choice');
+const isProduction = (q: LevelPart['questions'][number]) => q.kind === 'type' || q.kind === 'build';
+
 for (const level of levels) {
-  describe(`Tase ${level.id}: ${level.title}`, () => {
-    test('õppekaart on täidetud', () => {
-      expect(level.lesson.rules.length).toBeGreaterThan(0);
-      expect(level.lesson.examples.length).toBeGreaterThan(0);
-      expect(level.lesson.vocab.length).toBeGreaterThanOrEqual(6);
+  describe(`Tase ${level.id}: osad`, () => {
+    test('kolm osa järjekorras Tutvu → Harjuta → Kasuta, igas 5–8 ülesannet', () => {
+      expect(level.parts.map((p) => p.role)).toEqual(partRoles);
+      for (const part of level.parts) {
+        expect(part.title.trim(), 'osa pealkiri').not.toBe('');
+        expect(part.questions.length, part.title).toBeGreaterThanOrEqual(5);
+        expect(part.questions.length, part.title).toBeLessThanOrEqual(8);
+        expect(part.lesson.rules.length, `${part.title}: reeglid`).toBeGreaterThan(0);
+        expect(part.lesson.examples.length, `${part.title}: näited`).toBeGreaterThan(0);
+      }
     });
 
-    for (const q of level.questions) {
+    test('Tutvu: ainult äratundmine ja sõnavara', () => {
+      const [learn] = level.parts;
+      expect(learn.lesson.vocab?.length ?? 0).toBeGreaterThanOrEqual(6);
+      for (const q of learn.questions) expect(isRecognition(q), `${q.id} (${q.kind})`).toBe(true);
+    });
+
+    test('Harjuta: vähemalt 3 ise kirjutatud vastust, kuulamist ja vigade otsimist pole', () => {
+      const practice = level.parts[1];
+      expect(practice.questions.filter(isProduction).length).toBeGreaterThanOrEqual(3);
+      for (const q of practice.questions) expect(['listen', 'spot'], q.id).not.toContain(q.kind);
+    });
+
+    test('Kasuta: vähemalt üks „kuula ja kirjuta“ ja üks „leia viga“', () => {
+      const use = level.parts[2];
+      expect(use.questions.some((q) => q.kind === 'listen' && q.mode === 'type')).toBe(true);
+      expect(use.questions.some((q) => q.kind === 'spot')).toBe(true);
+    });
+  });
+}
+
+for (const level of levels) {
+  describe(`Tase ${level.id}: ${level.title}`, () => {
+    for (const q of levelQuestions(level)) {
       test(`${q.id} (${q.kind})`, () => {
         expect(q.help.trim().length, 'eestikeelne selgitus puudub').toBeGreaterThan(20);
         expect(q.prompt.trim()).not.toBe('');

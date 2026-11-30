@@ -23,6 +23,16 @@ Täpsem kirjeldus on allpool jaotises [Turvalisus](#turvalisus). Turvaprobleemis
 
 ## Kuidas mäng õpetab?
 
+- **Igal tasemel kolm osa, raskus kasvab.** Kõik tasemed on ühesuguse ülesehitusega, iga osa on lühike (6 ülesannet, umbes 5 minutit):
+
+  | Osa | Mida teed | Ülesandetüübid |
+  | --- | --- | --- |
+  | 1. 👀 **Tutvu** | Tunned uue asja ära | vali õige, leia paarid, kuula ja vali |
+  | 2. ✍️ **Harjuta** | Teed ise | täida lünk, pane lause kokku |
+  | 3. 💬 **Kasuta** | Päris olukord (dialoog, poes, arsti juures) | kuula ja kirjuta, leia viga, vasta nagu päriselt |
+
+  Igal osal on oma lühike õppekaart. Osad avanevad järjest ja tase on läbitud, kui kõik kolm on tehtud. Taseme tähed on osade tähtede keskmine.
+
 - **Kõigepealt õppekaart, siis harjutamine.** Iga tase algab lühikese reeglite, näidete ja sõnavara kaardiga. Kõike saab kuulata 🔊.
 - **Ise meenutamine, mitte äratundmine.** Paljudes ülesannetes tuleb vastus ise kirjutada või lause sõnadest kokku panna.
 - **„?“ nupp igal ülesandel** selgitab eesti keeles, kuidas lahendada. Abi kasutamine annab vähem XP-d, nii et tasub enne ise proovida.
@@ -87,6 +97,12 @@ Verbid tulevad juhuslikus järjekorras, sama verb ei tule kaks korda järjest.
 | 10 | 🌧️ Mis praegu toimub? | Present Continuous |
 | 11 | 🕰️ Eile ja möödunud nädalal | Past Simple |
 | 12 | 🛒 Poes ja restoranis | some / any, much / many, I'd like · kordamine |
+| 13 | 🗓️ Minu plaanid | going to |
+| 14 | 🤝 Lubadused ja ennustused | will / won't |
+| 15 | ⚖️ Võrdleme | bigger, more expensive, the best |
+| 16 | ✈️ Kas oled kunagi…? | Present Perfect: have been, ever / never |
+| 17 | 📋 Pead ja peaksid | must, have to, should |
+| 18 | 🧳 Reisil ja arsti juures | hotell, jaam, apteek, arst · kogu kursuse kordamine |
 
 ---
 
@@ -95,7 +111,7 @@ Verbid tulevad juhuslikus järjekorras, sama verb ei tule kaks korda järjest.
 ### Andmed ja privaatsus
 
 - **Isikuandmeid ei koguta.** Mäng ei küsi nime, e-posti ega muud sinu kohta.
-- **Edenemine** (XP, tähed, päevade seeria, korratavate ülesannete ID-d) salvestatakse brauseri `localStorage`'isse võtme `sonasild/progress/v1` alla (mängu varasem nimi, säilitatud, et senine edenemine alles jääks). Need andmed jäävad sinu seadmesse ja neid ei näe keegi teine, ka mitte mängu autor. **Lisaõpe** ei salvesta midagi.
+- **Edenemine** (XP, osade ja tasemete tähed, päevade seeria, korratavate ülesannete ID-d) salvestatakse brauseri `localStorage`'isse võtme `sonasild/progress/v1` alla (mängu varasem nimi, säilitatud, et senine edenemine alles jääks). Need andmed jäävad sinu seadmesse ja neid ei näe keegi teine, ka mitte mängu autor. **Lisaõpe** ei salvesta midagi.
 - **Serverit ega andmebaasi pole.** GitHub Pages serveerib ainult staatilisi faile (HTML, CSS, JavaScript).
 - **Küpsiseid, reklaame ega jälgimistööriistu** (nt Google Analytics) ei kasutata.
 - GitHub Pages ise võib turvalisuse ja töökindluse tagamiseks logida külastaja IP-aadressi. See on GitHubi teenuse osa, mängu kood seda ei tee. Vaata [GitHubi privaatsuspõhimõtteid](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
@@ -142,8 +158,8 @@ npm run build    # tüübikontroll + tootmisversioon kausta dist/
 ```text
 src/
 ├── main.ts                  # käivitus
-├── models/                  # andmete kuju: Question (6 tüüpi), Level, IrregularVerb
-├── data/levels/             # 12 taseme sisu: õppekaardid ja ülesanded
+├── models/                  # andmete kuju: Question (6 tüüpi), Level ja LevelPart, IrregularVerb
+├── data/levels/             # 18 taseme sisu: igal tasemel 3 osa (õppekaart + ülesanded)
 ├── data/irregularVerbs.ts   # Lisaõppe 72 ebareeglipärast verbi
 ├── services/
 │   ├── answerCheck.ts       # kirjutatud vastuste kontroll (lühivormid, kirjavead)
@@ -152,7 +168,7 @@ src/
 │   ├── verbPractice.ts      # Lisaõpe: mustrid, vastusevariandid, kontroll (ei salvesta midagi)
 │   └── progressService.ts   # edenemise salvestamine brauserisse
 └── ui/                      # kasutajaliides (puhas TypeScript + DOM, ilma raamistikuta)
-    ├── screens/             # avaleht, õppekaart, mänguekraan, tulemus, Lisaõpe (verbs, verbDrill)
+    ├── screens/             # avaleht, taseme osad, õppekaart, mänguekraan, tulemus, Lisaõpe
     └── questions/           # iga ülesandetüübi kuvamine
 tests/
 ├── questions.test.ts        # kontrollib iga ülesande andmeid
@@ -163,10 +179,19 @@ tests/
 
 ### Uue taseme lisamine
 
-1. Kopeeri `src/data/levels/level12.ts` ja nimeta see `level13.ts`.
-2. Muuda `id`, `title`, õppekaarti ja ülesandeid. Igal ülesandel peab olema `help` (selgitus eesti keeles).
-3. Lisa tase faili `src/data/levels/index.ts`.
-4. Käivita `npm test`. Testid annavad teada, kui mõni ülesanne on vigane.
+1. Kopeeri `src/data/levels/level18.ts` ja nimeta see `level19.ts`.
+2. Muuda `id`, `title`, `subtitle` ja kolme osa sisu. Igal ülesandel peab olema `help` (selgitus eesti keeles) ja unikaalne `id` (nt `l19-q1`).
+3. Pea kinni osade reeglitest – testid kontrollivad neid:
+   - **Tutvu** (`learn`): ainult `choice`, `match` ja `listen` (`mode: 'choice'`); õppekaardil vähemalt 6 sõna sõnavara.
+   - **Harjuta** (`practice`): vähemalt 3 `type` või `build` ülesannet; `listen` ja `spot` siia ei käi.
+   - **Kasuta** (`use`): vähemalt üks `listen` (`mode: 'type'`) ja üks `spot`.
+   - Igas osas 5–8 ülesannet.
+4. Lisa tase faili `src/data/levels/index.ts`.
+5. Käivita `npm test`. Testid annavad teada, kui mõni ülesanne või osa on vigane.
+
+### Edenemine osade kaupa
+
+Edenemist hoitakse osade kaupa (`parts`, võti `"tase.osa"`). Varem (enne osasid) läbitud tasemed jäävad läbituks: kui vanas vormingus on tasemel tähed, loetakse kõik selle osad tehtuks. Kordamisnimekiri jääb samaks, sest olemasolevate ülesannete ID-d ei muutunud.
 
 ### Lisaõppe verbi lisamine
 

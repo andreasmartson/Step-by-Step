@@ -1,9 +1,9 @@
-import type { Level } from '../../models/level';
+import { levelQuestions, type Level } from '../../models/level';
 import type { ProgressService } from '../../services/progressService';
 import { el } from '../dom';
 import type { Navigator } from '../navigator';
 
-const stars = (count: number): HTMLElement =>
+export const stars = (count: number): HTMLElement =>
   el(
     'span',
     { class: 'stars', 'aria-label': `${count} tähte 3-st` },
@@ -19,6 +19,7 @@ export const renderHome = (levels: Level[], progress: ProgressService, nav: Navi
     const done = progress.isCompleted(level.id);
     const unlocked = progress.isUnlocked(level.id);
     const isNext = level === next;
+    const partsDone = progress.completedParts(level.id);
     const card = el(
       'button',
       {
@@ -30,11 +31,19 @@ export const renderHome = (levels: Level[], progress: ProgressService, nav: Navi
       el('span', { class: 'level__num' }, `Tase ${level.id}`),
       el('span', { class: 'level__title' }, level.title),
       el('span', { class: 'level__sub' }, level.subtitle),
-      el('span', { class: 'level__foot' }, done ? stars(progress.getStars(level.id)) : isNext ? el('span', { class: 'go' }, 'Alusta →') : el('span', {}, `${level.questions.length} ülesannet`)),
+      el(
+        'span',
+        { class: 'level__foot' },
+        done
+          ? stars(progress.getStars(level.id))
+          : isNext
+            ? el('span', { class: 'go' }, partsDone > 0 ? `Jätka · ${partsDone}/3 osa →` : 'Alusta →')
+            : el('span', {}, `3 osa · ${levelQuestions(level).length} ülesannet`),
+      ),
     );
     card.addEventListener('click', () => {
       if (!unlocked && !confirm('Soovitame tasemed läbida järjest, sest iga tase kasutab eelmiste teadmisi. Kas avada see tase siiski?')) return;
-      nav.showLesson(level);
+      nav.showLevel(level);
     });
     return card;
   });
@@ -75,7 +84,7 @@ export const renderHome = (levels: Level[], progress: ProgressService, nav: Navi
       el('div', { class: 'hero__logo', 'aria-hidden': 'true' }, '👣'),
       el('h1', {}, 'Step by Step'),
       el('p', { class: 'hero__tagline' }, 'Inglise keel algajale – samm-sammult'),
-      el('p', { class: 'hero__lead' }, '12 taset igapäevaelu inglise keelt. Iga ülesande juures on ', el('span', { class: 'help-chip' }, '?'), ' nupp, mis selgitab lahendust eesti keeles. Kõiki ingliskeelseid sõnu ja lauseid saad kuulata 🔊.'),
+      el('p', { class: 'hero__lead' }, `${levels.length} taset igapäevaelu inglise keelt, igaühes kolm osa: tutvu, harjuta, kasuta. Iga ülesande juures on `, el('span', { class: 'help-chip' }, '?'), ' nupp, mis selgitab lahendust eesti keeles. Kõiki ingliskeelseid sõnu ja lauseid saad kuulata 🔊.'),
       el(
         'div',
         { class: 'stats' },

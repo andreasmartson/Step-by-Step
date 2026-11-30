@@ -3,7 +3,7 @@ import { findQuestionById, levels } from '../data/levels';
 import type { Level } from '../models/level';
 import type { Question } from '../models/question';
 import type { VerbDrillMode } from '../models/verb';
-import { GameSession, XP_LEVEL_BONUS, type SessionSummary } from '../services/gameSession';
+import { GameSession, XP_LEVEL_BONUS, XP_PART_BONUS, type SessionSummary } from '../services/gameSession';
 import type { ProgressService } from '../services/progressService';
 import { filterVerbs, type VerbFilter } from '../services/verbPractice';
 import { shuffle } from './dom';
@@ -11,7 +11,8 @@ import type { Navigator } from './navigator';
 import { renderHome } from './screens/home';
 import { renderLesson } from './screens/lesson';
 import { renderPlay } from './screens/play';
-import { renderResult } from './screens/result';
+import { renderLevel } from './screens/level';
+import { renderResult, type ResultInfo } from './screens/result';
 import { renderVerbDrill } from './screens/verbDrill';
 import { renderVerbHub, renderVerbTable } from './screens/verbs';
 
@@ -39,15 +40,28 @@ export class App implements Navigator {
     this.mount(renderHome(levels, this.progress, this));
   }
 
-  showLesson(level: Level): void {
-    this.mount(renderLesson(level, this));
+  showLevel(level: Level): void {
+    this.mount(renderLevel(level, this.progress, this));
   }
 
-  startLevel(level: Level): void {
-    this.play(`Tase ${level.id}`, level.questions, (summary) => {
-      this.progress.completeLevel(level.id, summary.stars, summary.accuracy);
-      this.progress.addXp(XP_LEVEL_BONUS);
-      this.showResult(level, { ...summary, xpEarned: summary.xpEarned + XP_LEVEL_BONUS });
+  showLesson(level: Level, partIndex: number): void {
+    this.mount(renderLesson(level, partIndex, this));
+  }
+
+  startPart(level: Level, partIndex: number): void {
+    const part = level.parts[partIndex];
+    this.play(`Tase ${level.id} · osa ${partIndex + 1}`, part.questions, (summary) => {
+      const levelDone = this.progress.completePart(level.id, partIndex, summary.stars, summary.accuracy);
+      const bonus = XP_PART_BONUS + (levelDone ? XP_LEVEL_BONUS : 0);
+      this.progress.addXp(bonus);
+      this.showResult({
+        level,
+        partIndex,
+        summary: { ...summary, xpEarned: summary.xpEarned + bonus },
+        levelStars: this.progress.getStars(level.id),
+        levelDone: this.progress.isCompleted(level.id),
+        nextLevel: levels.find((l) => l.id === level.id + 1),
+      });
     });
   }
 
@@ -59,12 +73,13 @@ export class App implements Navigator {
         .filter((q): q is Question => q !== undefined),
     ).slice(0, REVIEW_SIZE);
     if (questions.length === 0) return this.showHome();
-    this.play('Kordamine', questions, (summary) => this.showResult(null, summary));
+    this.play('Kordamine', questions, (summary) =>
+      this.showResult({ level: null, partIndex: null, summary, levelStars: 0, levelDone: false }),
+    );
   }
 
-  showResult(level: Level | null, summary: SessionSummary): void {
-    const nextLevel = level ? levels.find((l) => l.id === level.id + 1) : undefined;
-    this.mount(renderResult(level, summary, nextLevel, this));
+  showResult(result: ResultInfo): void {
+    this.mount(renderResult(result, this));
   }
 
   showVerbs(): void {

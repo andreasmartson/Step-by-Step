@@ -35,6 +35,23 @@ Täpsem kirjeldus on allpool jaotises [Turvalisus](#turvalisus). Turvaprobleemis
 - **Kirjavigade puhul armulik:** kui vastuses on 1–2 tähe viga, saad ühe korra uuesti proovida. Suured ja väikesed tähed, lõpupunkt ega „I'm“ vs „I am“ vastust valeks ei tee.
 - **Motivatsioon:** XP, tähed ja päevade seeria.
 
+### Lisaõpe: Go · Went · Gone
+
+Avalehel tasemete all on jaotis **Lisaõpe**. See on vaba harjutusala ebareeglipäraste tegusõnade kolme vormi (go – went – gone) jaoks: **punkte, tähti ega edenemist siin ei loeta ega salvestata**, harjutada saab igal ajal ja nii kaua, kui soovid.
+
+- **Trepp** näitab verbi kolme vormi (I → II → III). Astmele vajutades kuuled hääldust.
+- **Valik:** 30 põhilist verbi või kõik 72, soovi korral ühe mustri kaupa (A-A-A `put put put`, A-B-B `buy bought bought`, A-B-A `come came come`, A-B-C `go went gone`).
+
+| Harjutusviis | Mida teed |
+| --- | --- |
+| Tabel ja mustrid | Vaatad kõiki verbe koos häälduse, tähenduse ja märkustega. Otsing töötab nii inglise kui ka eesti keeles. |
+| Kaardid | Näed verbi, meenutad vormid ja pöörad kaardi ümber. |
+| Vali õige vorm | Valid nelja variandi seast II või III vormi. Valevariandid on tüüpilised vead (nt `goed`). |
+| Kirjuta ise | Kirjutad II ja III vormi ise. |
+| Kuula ja tunne ära | Kuuled üht vormi ja leiad, mis verbiga on tegu. |
+
+Verbid tulevad juhuslikus järjekorras, sama verb ei tule kaks korda järjest.
+
 ### Kujundus
 
 - **Mobiil esikohal:** suured puutealad (vähemalt 48 px), täislaiuses nupud pöidla jaoks, kleepuv edenemisriba ja alt üles avanev tagasisidepaneel. Arvestab iPhone'i ekraani servade ja kodunupu alaga.
@@ -78,7 +95,7 @@ Täpsem kirjeldus on allpool jaotises [Turvalisus](#turvalisus). Turvaprobleemis
 ### Andmed ja privaatsus
 
 - **Isikuandmeid ei koguta.** Mäng ei küsi nime, e-posti ega muud sinu kohta.
-- **Edenemine** (XP, tähed, päevade seeria, korratavate ülesannete ID-d) salvestatakse brauseri `localStorage`'isse võtme `sonasild/progress/v1` alla (mängu varasem nimi, säilitatud, et senine edenemine alles jääks). Need andmed jäävad sinu seadmesse ja neid ei näe keegi teine, ka mitte mängu autor.
+- **Edenemine** (XP, tähed, päevade seeria, korratavate ülesannete ID-d) salvestatakse brauseri `localStorage`'isse võtme `sonasild/progress/v1` alla (mängu varasem nimi, säilitatud, et senine edenemine alles jääks). Need andmed jäävad sinu seadmesse ja neid ei näe keegi teine, ka mitte mängu autor. **Lisaõpe** ei salvesta midagi.
 - **Serverit ega andmebaasi pole.** GitHub Pages serveerib ainult staatilisi faile (HTML, CSS, JavaScript).
 - **Küpsiseid, reklaame ega jälgimistööriistu** (nt Google Analytics) ei kasutata.
 - GitHub Pages ise võib turvalisuse ja töökindluse tagamiseks logida külastaja IP-aadressi. See on GitHubi teenuse osa, mängu kood seda ei tee. Vaata [GitHubi privaatsuspõhimõtteid](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
@@ -125,20 +142,23 @@ npm run build    # tüübikontroll + tootmisversioon kausta dist/
 ```text
 src/
 ├── main.ts                  # käivitus
-├── models/                  # andmete kuju: Question (6 tüüpi), Level
+├── models/                  # andmete kuju: Question (6 tüüpi), Level, IrregularVerb
 ├── data/levels/             # 12 taseme sisu: õppekaardid ja ülesanded
+├── data/irregularVerbs.ts   # Lisaõppe 72 ebareeglipärast verbi
 ├── services/
 │   ├── answerCheck.ts       # kirjutatud vastuste kontroll (lühivormid, kirjavead)
 │   ├── speech.ts            # hääldus brauseri kõnesünteesiga (Web Speech API)
 │   ├── gameSession.ts       # üks tase: järjekord, kordused, XP, tähed
+│   ├── verbPractice.ts      # Lisaõpe: mustrid, vastusevariandid, kontroll (ei salvesta midagi)
 │   └── progressService.ts   # edenemise salvestamine brauserisse
 └── ui/                      # kasutajaliides (puhas TypeScript + DOM, ilma raamistikuta)
-    ├── screens/             # avaleht, õppekaart, mänguekraan, tulemus
+    ├── screens/             # avaleht, õppekaart, mänguekraan, tulemus, Lisaõpe (verbs, verbDrill)
     └── questions/           # iga ülesandetüübi kuvamine
 tests/
 ├── questions.test.ts        # kontrollib iga ülesande andmeid
 ├── answerCheck.test.ts      # vastuste kontrolli reeglid
-└── services.test.ts         # mänguloogika
+├── services.test.ts         # mänguloogika
+└── verbs.test.ts            # Lisaõppe verbid ja harjutuste loogika
 ```
 
 ### Uue taseme lisamine
@@ -147,6 +167,13 @@ tests/
 2. Muuda `id`, `title`, õppekaarti ja ülesandeid. Igal ülesandel peab olema `help` (selgitus eesti keeles).
 3. Lisa tase faili `src/data/levels/index.ts`.
 4. Käivita `npm test`. Testid annavad teada, kui mõni ülesanne on vigane.
+
+### Lisaõppe verbi lisamine
+
+1. Lisa faili `src/data/irregularVerbs.ts` rida, nt `{ base: 'go', past: 'went', participle: 'gone', et: 'minema', core: true }`.
+   Mitu varianti eralda kaldkriipsuga (`was/were`), `note` on valikuline märkus häälduse kohta.
+2. Põhilisi (`core: true`) peab jääma täpselt 30.
+3. Käivita `npm test`.
 
 ### Avaldamine GitHub Pagesis
 

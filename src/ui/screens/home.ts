@@ -47,6 +47,17 @@ export const renderHome = (levels: Level[], progress: ProgressService, nav: Navi
   );
   review.addEventListener('click', () => nav.startReview());
 
+  const verbs = el(
+    'button',
+    { class: 'level level--extra', type: 'button', style: `--i:${levels.length}` },
+    el('span', { class: 'level__emoji', 'aria-hidden': 'true' }, '🪜'),
+    el('span', { class: 'level__num' }, 'Õppekeskkond'),
+    el('span', { class: 'level__title' }, 'Go · Went · Gone'),
+    el('span', { class: 'level__sub' }, 'Ebareeglipärased verbid: tabel, kaardid, valikud, kirjutamine ja kuulamine. Harjuta vabalt, ilma punktideta.'),
+    el('span', { class: 'level__foot' }, el('span', { class: 'go' }, 'Harjuta →')),
+  );
+  verbs.addEventListener('click', () => nav.showVerbs());
+
   const reset = el('button', { class: 'link-button', type: 'button' }, 'Alusta algusest');
   reset.addEventListener('click', () => {
     if (confirm('Kas kustutada kogu edenemine (XP, tähed, kordamisnimekiri)?')) {
@@ -75,6 +86,13 @@ export const renderHome = (levels: Level[], progress: ProgressService, nav: Navi
       ),
     ),
     el('section', { class: 'levels', 'aria-label': 'Tasemed' }, cards),
+    el(
+      'section',
+      { class: 'extra', 'aria-labelledby': 'extra-title' },
+      el('h2', { class: 'extra__title', id: 'extra-title' }, 'Lisaõpe'),
+      el('p', { class: 'extra__lead muted' }, 'Lisaharjutused, mida saab teha igal ajal ja mis edenemist ei mõjuta.'),
+      el('div', { class: 'levels' }, verbs),
+    ),
     el(
       'footer',
       { class: 'footer' },

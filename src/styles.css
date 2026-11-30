@@ -1240,3 +1240,287 @@ kbd {
     font-family: ui-monospace, Menlo, Consolas, monospace;
   }
 }
+
+/* =====================================================================
+   Lisaõpe – „Go · Went · Gone“ (ebareeglipärased verbid)
+   Vaba harjutamine: punkte ega edenemist ei näidata.
+   ===================================================================== */
+
+/* Avalehe jaotis „Lisaõpe“ */
+.extra {
+  margin-top: var(--s5);
+}
+.extra__title {
+  font-size: var(--t-xl);
+  line-height: 32px;
+}
+.extra__lead {
+  margin-top: var(--s-half);
+  font-size: var(--t-sm);
+}
+.extra .levels {
+  margin-top: var(--s2);
+}
+.level--extra {
+  border: 2px solid var(--listen);
+  padding: calc(var(--s2) - 1px);
+  background: linear-gradient(135deg, var(--listen-soft), var(--surface) 72%);
+}
+.level--extra .level__num {
+  color: var(--listen-ink);
+}
+.level--extra .level__emoji {
+  background: var(--listen-soft);
+}
+.level--extra .go {
+  background: var(--listen);
+}
+
+/* Lisaõppe avaleht */
+.verbs__hero {
+  padding-top: var(--s1);
+}
+.stairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+.stairs__step {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s-half);
+  min-width: 0;
+  padding: var(--s2) var(--s1);
+  border: none;
+  border-radius: var(--r2) var(--r2) var(--s-half) var(--s-half);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  text-align: center;
+  cursor: pointer;
+  box-shadow: inset 0 calc(var(--s-half) * -1) 0 color-mix(in srgb, var(--primary) 24%, transparent);
+  transition: transform 80ms;
+  animation: rise 0.35s both;
+}
+.stairs__step:active {
+  transform: translateY(2px);
+}
+.stairs__step:nth-child(1) {
+  height: 120px;
+}
+.stairs__step:nth-child(2) {
+  height: 152px;
+  animation-delay: 60ms;
+}
+.stairs__step:nth-child(3) {
+  height: 184px;
+  background: var(--primary);
+  color: var(--on-primary);
+  animation-delay: 120ms;
+}
+.stairs__label {
+  font-size: var(--t-xs);
+  line-height: 16px;
+  font-weight: 650;
+  opacity: 0.8;
+}
+.stairs__word {
+  max-width: 100%;
+  font-size: var(--t-2xl);
+  line-height: 32px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.stairs__sub {
+  font-size: var(--t-xs);
+  line-height: 16px;
+  opacity: 0.85;
+}
+.stairs__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s1);
+  margin-top: var(--s1);
+}
+.stairs__meaning {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+.stairs__next {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.verb-filters {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.segmented__btn {
+  min-height: var(--s5);
+  padding: 0 var(--s2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented__btn[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+/* Tabel */
+.verb-patterns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+.verb-pattern {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-half);
+  padding: var(--s2);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+  font-size: var(--t-sm);
+  line-height: 24px;
+}
+.verb-pattern .en {
+  align-self: flex-start;
+}
+.verb-search {
+  margin-top: var(--s3);
+}
+.verb-list {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+.verb-list__empty {
+  padding: var(--s3) 0;
+  text-align: center;
+}
+.verb-row {
+  display: grid;
+  grid-template-columns: var(--s5) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s2);
+  padding: var(--s1) var(--s2) var(--s1) var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+}
+.verb-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.verb-row__forms {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.verb-row__et {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+.verb-row__tag {
+  padding: 0 var(--s1);
+  border-radius: var(--r1);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: 24px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Harjutused */
+.flashcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s1);
+  width: 100%;
+  min-height: 240px;
+  margin-top: var(--s2);
+  padding: var(--s3) var(--s2);
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+  text-align: center;
+  cursor: pointer;
+}
+.flashcard.is-open {
+  border-style: solid;
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  cursor: default;
+}
+.flashcard__et {
+  color: var(--muted);
+  font-size: var(--t-lg);
+}
+.flashcard__word {
+  font-size: var(--t-4xl);
+  line-height: var(--s6);
+  font-weight: 700;
+}
+.flashcard__forms {
+  color: var(--primary-ink);
+  font-size: var(--t-3xl);
+  line-height: 40px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.flashcard__hint {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+.verb-write__field {
+  display: block;
+  margin-top: var(--s2);
+}
+.verb-write__field .text-input {
+  margin-top: 0;
+}
+.verb-option {
+  display: flex;
+  flex-direction: column;
+}
+.verb-option__et {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 450;
+}
+
+@media (min-width: 640px) {
+  .verb-filters {
+    grid-template-columns: 1fr 1.6fr;
+  }
+  .verb-patterns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stairs__word {
+    font-size: var(--t-3xl);
+    line-height: 40px;
+  }
+}
+@media (max-width: 380px) {
+  .stairs__sub {
+    display: none;
+  }
+}
